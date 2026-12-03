@@ -1,92 +1,60 @@
-# 🏛️ Sentuh Tanahku AI — Frontend (Senta UI)
+# 🏛️ Sentuh Tanahku AI — Senta · Frontend
 
-> Antarmuka chat modern untuk **Senta**, asisten virtual layanan pertanahan BPN.
+> Antarmuka chat untuk **Senta**, asisten virtual layanan pertanahan BPN.
 
-Frontend ini adalah antarmuka pengguna berbasis Next.js yang menyediakan pengalaman chat yang elegan dan responsif untuk berinteraksi dengan sistem RAG Sentuh Tanahku AI.
-
-> **Repositori terkait:** Backend API tersedia di [`ai-sentuhtanahku-api`](https://github.com/username/ai-sentuhtanahku-api) — lihat README di sana untuk dokumentasi sistem lengkap dan arsitektur keseluruhan.
-
----
-
-## ✨ Fitur
-
-- **Chat real-time** dengan streaming jawaban
-- **Riwayat percakapan** tersimpan per user (PostgreSQL)
-- **Model selector** — dapat berganti model AI
-- **Artifact panel** — render kode, dokumen, dan spreadsheet hasil AI
-- **Autentikasi** dengan NextAuth v5
-- **Dark/Light mode**
-- **Responsive** untuk desktop dan mobile
-
----
-
-## 🛠️ Tech Stack
-
-| Komponen | Teknologi |
+| Repo | Teknologi |
 |---|---|
-| Framework | Next.js 16 (App Router) |
-| Language | TypeScript + React 19 |
-| AI Integration | Vercel AI SDK v6 + AI Gateway |
-| Default Model | `google/gemini-2.5-flash-lite` (Senta AI v1.0) |
-| Auth | NextAuth v5 |
-| ORM | Drizzle ORM |
-| Database | PostgreSQL (Vercel Postgres) |
-| Cache | Redis (Vercel KV) |
-| Storage | Vercel Blob |
-| Styling | Tailwind CSS v4 + Radix UI |
-| Package Manager | pnpm |
+| **`ai-sentuhtanahku-frontend`** (repo ini) | Next.js 16 · React 19 · Auth.js · Drizzle · Tailwind |
+| [`ai-sentuhtanahku-backend`](https://github.com/Zenidp/ai-sentuhtanahku-backend) | FastAPI · Postgres + pgvector · Gemini embedding · fallback chain LLM gratis |
 
----
+Web **tidak memanggil AI sama sekali**: pertanyaan diteruskan ke backend (`SENTA_API_URL`,
+header `X-API-Key`), lalu jawaban disimpan di database `senta_web`. Dokumentasi proyek
+(ROADMAP, ADR, arsitektur, deployment) ada di
+[repo backend → docs/](https://github.com/Zenidp/ai-sentuhtanahku-backend/tree/main/docs).
 
-## 🚀 Setup Lokal
+## 🚀 Menjalankan (Docker, disarankan)
 
-**1. Install dependencies**
+Database Postgres dan API ada di repo backend. **Jalankan backend dulu** (`make up` di sana),
+karena frontend bergabung ke network Docker `senta-net` milik backend.
+
+```bash
+cp .env.example .env   # AUTH_SECRET, POSTGRES_URL (password = backend), SENTA_API_KEY (= backend)
+make up                # migrasi Drizzle otomatis, lalu web jalan
+```
+
+- Web: http://localhost:3000 (atau `WEB_PORT`)
+- Daftar perintah: `make help`
+- Update: `git pull && make up` (hanya web yang dibangun ulang)
+
+## 💻 Tanpa Docker
+
 ```bash
 pnpm install
-```
-
-**2. Buat `.env.local`**
-```env
-AUTH_SECRET=your-random-secret-32-chars
-AI_GATEWAY_API_KEY=your-vercel-ai-gateway-key
-BLOB_READ_WRITE_TOKEN=your-vercel-blob-token
-POSTGRES_URL=your-postgres-connection-string
-REDIS_URL=your-redis-connection-string
-```
-
-**3. Migrasi database**
-```bash
+cp .env.example .env.local   # ganti host: db → 127.0.0.1:<DB_PORT backend>, api → 127.0.0.1:8000
 pnpm db:migrate
+pnpm dev                     # http://localhost:3000
 ```
-
-**4. Jalankan development server**
-```bash
-pnpm dev
-```
-
-Akses di `http://localhost:3000`
-
----
 
 ## 📋 Scripts
 
 ```bash
 pnpm dev          # Development server (Turbopack)
 pnpm build        # Build production
-pnpm start        # Jalankan production build
 pnpm db:migrate   # Migrasi database
 pnpm db:studio    # Drizzle Studio GUI
 pnpm test         # Playwright E2E tests
-pnpm lint         # Linting
-pnpm format       # Format kode
+pnpm lint         # Linting (advisory di CI)
+make typecheck    # tsc dengan tsconfig.ci.json (gerbang CI)
 ```
-
----
 
 ## 🚢 Deploy ke Vercel
 
-1. Connect repo ke Vercel
-2. Tambahkan semua environment variables
-3. Deploy — otomatis saat push ke `main`
+Framework Next.js, Root Directory kosong (root repo). Env: `AUTH_SECRET`, `POSTGRES_URL`,
+`SENTA_API_URL`, `SENTA_API_KEY`, opsional `REDIS_URL`/`BLOB_READ_WRITE_TOKEN`.
+Checklist perpindahan dari monorepo lama: `docs/DEPLOYMENT.md` di repo backend.
 
-Live: **https://ai-sentuhtanahku-ui.vercel.app**
+Live (produksi lama): **https://ai-sentuhtanahku-ui.vercel.app**
+
+## 📄 Lisensi
+
+[Apache License 2.0](LICENSE). Diturunkan dari [vercel/ai-chatbot](https://github.com/vercel/ai-chatbot) (Apache 2.0).

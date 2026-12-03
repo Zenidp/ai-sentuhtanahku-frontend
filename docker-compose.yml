@@ -1,0 +1,45 @@
+# Senta FRONTEND — Next.js (web) + migrasi Drizzle (web-migrate).
+#
+#   (backend dulu: di repo ai-sentuhtanahku-backend jalankan `make up`)
+#   cp .env.example .env   # isi AUTH_SECRET, POSTGRES_URL, SENTA_API_KEY
+#   make up
+#
+# Database TIDAK ada di sini: Postgres milik compose backend. Kedua compose bertemu di
+# network `senta-net` (dibuat backend), sehingga `db` dan `api` bisa dipanggil dengan nama.
+# Detail: docs/DEPLOYMENT.md di repo backend.
+
+name: senta-web
+
+services:
+  web-migrate:
+    # Migrasi Drizzle sekali jalan, lalu selesai. Memakai stage `builder` (punya tsx/drizzle).
+    build:
+      context: .
+      target: builder
+    image: senta-web-builder:local
+    environment:
+      POSTGRES_URL: ${POSTGRES_URL:?isi POSTGRES_URL di .env}
+    command: ["pnpm", "exec", "tsx", "lib/db/migrate.ts"]
+    restart: "no"
+
+  web:
+    build: .
+    image: senta-web:local
+    restart: unless-stopped
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?isi AUTH_SECRET di .env}
+      AUTH_TRUST_HOST: "true"
+      POSTGRES_URL: ${POSTGRES_URL}
+      SENTA_API_URL: ${SENTA_API_URL:-http://api:8000}
+      SENTA_API_KEY: ${SENTA_API_KEY:?isi SENTA_API_KEY di .env (sama dengan backend)}
+    depends_on:
+      web-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+networks:
+  default:
+    # Dibuat oleh compose backend. Error "could not be found" = backend belum `make up`.
+    name: senta-net
+    external: true

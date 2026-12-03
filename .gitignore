@@ -43,3 +43,9 @@ yarn-error.log*
 /blob-report/
 /playwright/*
 .env*
+!.env.example
+
+# OS / editor
+*Zone.Identifier
+*.code-workspace
+Thumbs.db

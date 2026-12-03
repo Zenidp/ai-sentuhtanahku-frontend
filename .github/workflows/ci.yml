@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    name: Web (Next.js)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # tsconfig.ci.json mengecualikan file test mock warisan template yang
+      # tipenya belum kompatibel dengan ai-sdk terbaru; kode aplikasi tetap digate penuh.
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit -p tsconfig.ci.json
+
+      # Lint belum dijadikan gerbang wajib — jadikan blocking setelah
+      # seluruh temuan ultracite dibereskan.
+      - name: Lint (advisory)
+        run: pnpm lint
+        continue-on-error: true
+
+  docker:
+    name: Docker (compose config + build web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validasi docker-compose.yml
+        run: cp .env.example .env && docker compose config -q
+
+      - name: Build image web
+        run: docker build -t senta-web:ci .

@@ -10,3 +10,8 @@ test-results
 *.tsbuildinfo
 Dockerfile
 .dockerignore
+.git
+.github
+docker-compose.yml
+Makefile
+CLAUDE.md
