@@ -161,17 +161,17 @@ export async function POST(request: Request) {
                 // Server balas sukses — ambil jawaban Senta
                 const data = await fastApiResponse.json();
                 sentaAnswer = data.jawaban
-                    || "Hmm, Senta lagi bingung nih, coba tanya lagi ya Kak 🙏";
+                    || "Mohon maaf, Kak 🙏 Senta belum dapat menyusun jawaban. Silakan ajukan pertanyaan kembali.";
             } else {
                 // Server Render HIDUP tapi balas error (mis. 5xx dari FastAPI / LLM bermasalah)
                 const errText = await fastApiResponse.text().catch(() => "");
                 console.error(`FastAPI Error [${fastApiResponse.status}]:`, errText);
-                sentaAnswer = `Duh, mesin AI Senta lagi ada kendala teknis nih Kak (kode ${fastApiResponse.status}). Coba kirim ulang beberapa saat lagi ya 🙏`;
+                sentaAnswer = `Mohon maaf, Kak 🙏 Layanan Senta sedang mengalami kendala teknis (kode ${fastApiResponse.status}). Silakan kirim ulang pertanyaan beberapa saat lagi.`;
             }
         } catch (error) {
             // Gagal MENJANGKAU server sama sekali (jaringan / timeout / server sleep/mati)
             console.error("Error nembak Render:", error);
-            sentaAnswer = "Maaf Kak, Senta lagi nggak bisa nyambung ke server utama nih 😢. Kemungkinan server-nya lagi \"bangun tidur\" (cold start). Coba refresh & kirim ulang pesannya ya!";
+            sentaAnswer = "Mohon maaf, Kak 🙏 Senta belum dapat terhubung ke server. Silakan muat ulang halaman dan kirim kembali pertanyaan dalam beberapa saat.";
         }
 
         // 4. Kirim balasan FastAPI ke layar UI Vercel
