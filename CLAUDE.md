@@ -2,7 +2,7 @@
 
 Chatbot RAG layanan pertanahan BPN/Kementerian ATR untuk masyarakat seluruh Indonesia.
 Repo ini = **frontend** Next.js. Backend FastAPI + DB + seluruh dokumentasi proyek ada di repo
-`ai-sentuhtanahku-backend` (lokal: `/home/perbangga/ai-sentuhtanahku-backend`).
+`ai-sentuhtanahku-backend` (lokal: `/home/perbangga/senta-ai/backend`).
 Bahasa kerja & dokumentasi: **Indonesia**.
 
 ## Mulai sesi di sini
